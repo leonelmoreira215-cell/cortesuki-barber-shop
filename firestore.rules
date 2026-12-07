@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Administrador = usuario cuyo UID tiene un documento en la colección "admins".
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Estado de la barbería (abierto/cerrado, precios, alias de Mercado Pago, turnos ocupados).
+    match /shop/state {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Cada usuario solo puede ver si él mismo es administrador. Nadie escribe desde la web.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
