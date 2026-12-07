@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Cortesuki Barber Shop</title>
+<meta name="claude:search" content="Página de reservas de turnos de la barbería Cortesuki Barber Shop: calendario con los turnos disponibles de cada día, elección de corte, barba y cejas, pago por alias de billetera virtual y panel del dueño para precios, horarios y estado abierto o cerrado. Estilo barbería clásica.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f1e7;--cd:#fff;--tx:#1d1a16;--mu:#6d655a;--ac:#b8892b;--rd:#b3262e;--ok:#2e7d4f;--ln:#e2d9c8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--cd:#211e18;--tx:#f3ece0;--mu:#a69c8a;--ac:#d9a846;--rd:#e5545c;--ok:#5cc489;--ln:#3a342a}}
+:root[data-theme="dark"]{--bg:#15130f;--cd:#211e18;--tx:#f3ece0;--mu:#a69c8a;--ac:#d9a846;--rd:#e5545c;--ok:#5cc489;--ln:#3a342a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Trebuchet MS",system-ui,sans-serif}
+.pole{height:8px;background:repeating-linear-gradient(135deg,var(--rd) 0 12px,#fff 12px 24px,#2456a6 24px 36px)}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px}
+header h1{margin:0;font:700 20px Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
+header h1 span{display:block;font-size:11px;color:var(--ac);letter-spacing:.3em}
+#burger{background:none;border:1px solid var(--ln);color:var(--tx);font-size:22px;border-radius:10px;width:44px;height:44px;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:0 16px 40px}
+h2{font:700 15px Georgia,serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ac);margin:22px 0 10px}
+.status{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;font-size:14px;border:1px solid currentColor}
+.status.on{color:var(--ok)}.status.off{color:var(--rd)}
+.note{color:var(--mu);font-size:14px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.svcs{display:grid;gap:8px}
+button{font:inherit;cursor:pointer}
+.svc{display:flex;justify-content:space-between;align-items:center;background:var(--cd);color:var(--tx);border:2px solid var(--ln);border-radius:12px;padding:12px 14px}
+.svc span{color:var(--ac);font-weight:700}
+.sel{border-color:var(--ac)!important;box-shadow:0 0 0 2px var(--ac) inset}
+.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.day{background:var(--cd);color:var(--tx);border:2px solid var(--ln);border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center}
+.day small{text-transform:uppercase;color:var(--mu)}.day b{font-size:20px}.day em{font-style:normal;font-size:11px;color:var(--ok)}
+.day:disabled{opacity:.4}.day:disabled em{color:var(--rd)}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.t{background:var(--cd);color:var(--tx);border:2px solid var(--ln);border-radius:10px;padding:10px 0;font-weight:700}
+.t.x{opacity:.4;text-decoration:line-through}.t.bl{border-color:var(--rd);color:var(--rd)}
+input[type=text],input[type=number],input:not([type]){width:100%;padding:11px;margin:4px 0;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit}
+.cta,.btn{background:var(--ac);color:#1d1a16;border:0;border-radius:12px;padding:12px 16px;font-weight:700;width:100%;margin-top:8px}
+.btn.s{width:auto;padding:6px 10px;margin:0 4px 0 0;font-size:13px}.btn.r{background:var(--rd);color:#fff}
+.cta:disabled{opacity:.4}
+.alias{font:700 22px Georgia,serif;text-align:center;padding:12px;border:2px dashed var(--ac);border-radius:12px;margin:8px 0;word-break:break-all}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(340px,88vw);background:var(--cd);border-right:1px solid var(--ln);transform:translateX(-102%);transition:transform .25s;z-index:20;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+#drawer.o{transform:none}
+#veil{position:fixed;inset:0;background:#0008;z-index:15;display:none}#veil.o{display:block}
+#drawer h3{font:700 16px Georgia,serif;color:var(--ac);margin:18px 0 6px;text-transform:uppercase}
+#drawer ul{padding-left:18px;margin:6px 0}#drawer li{margin:6px 0;font-size:14px}
+.wal{display:flex;gap:6px;align-items:center}.wal input[type=radio]{width:auto}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:30;display:none;max-width:90vw}
+a{color:var(--ac)}
+</style></head><body>
+<div class="pole"></div>
+<header><button id="burger" data-x="menu" aria-label="Menú">☰</button><h1>Cortesuki<span>Barber Shop</span></h1></header>
+<main id="app"></main>
+<div id="veil" data-x="menu"></div><aside id="drawer"></aside><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD=['dom','lun','mar','mié','jue','vie','sáb'];
+const DEF={open:true,prices:{corte:8000,barba:11000,cejas:12000},hours:'10:00,11:00,12:00,13:00,16:00,17:00,18:00,19:00',wallets:{},active:''};
+const WAL=['MercadoPago','Cuenta DNI','Ualá','Naranja X','Brubank','Personal Pay'];
+const SV={corte:'Corte de pelo',barba:'Corte + barba',cejas:'Corte + barba + cejas'};
+const OWNER={first:'Luis Alberto',last:'Moreira',phone:'221 567-1689',email:'luis.moreira.9435@gmail.com'};
+let db=null,user=null,uid=null,admin=false,loading=true,cfg=DEF,slots={},books=[],prof={},done=null;
+let sel={svc:'corte',date:null,time:null};
+const money=n=>'$'+Number(n||0).toLocaleString('es-AR');
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hours=()=>cfg.hours.split(',').map(s=>s.trim()).filter(Boolean);
+const sid=(d,h)=>d+'_'+h.replace(':','');
+const fmt=id=>{const[d,t]=id.split('_');return d.split('-').reverse().join('/')+' '+t.slice(0,2)+':'+t.slice(2)};
+function days(){const a=[],t=new Date();for(let i=0;a.length<12;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);if(d.getDay())a.push(d)}return a}
+function free(dk){const n=new Date();return hours().filter(h=>{if(slots[sid(dk,h)])return false;if(dk===dkey(n)){const[H,M]=h.split(':');return +H*60+ +M>n.getHours()*60+n.getMinutes()}return true})}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+const alias=()=>cfg.active&&cfg.wallets[cfg.active]?cfg.wallets[cfg.active]:'';
+
+function render(){
+  let h=`<span class="status ${cfg.open?'on':'off'}">● ${cfg.open?'Abierto':'Cerrado'}</span>`;
+  if(loading)h+=` <span class="note">Cargando datos…</span>`;
+  else if(!db)h+=`<p class="note">Para reservar abrí esta página con tu sesión de Claude iniciada.</p>`;
+  if(!cfg.open)h+=`<p class="note">La barbería está cerrada en este momento. Podés ver los turnos, pero no reservar.</p>`;
+  if(done)h+=`<div class="card" style="margin-top:14px"><b>¡Turno reservado!</b><p>${esc(done.t)} · ${esc(SV[done.svc])} · ${money(done.price)}<br>Queda pendiente hasta que el dueño verifique tu transferencia.</p><a href="mailto:${OWNER.email}?subject=${encodeURIComponent('Nuevo turno Cortesuki')}&body=${encodeURIComponent('Turno '+done.t+' – '+SV[done.svc]+' – '+money(done.price)+' – '+done.name+(done.phone?' – tel. '+done.phone:'')+' – ya transferí.')}">Avisar al dueño por mail</a></div>`;
+  h+=`<h2>1 · Servicio</h2><div class="svcs">`+Object.keys(SV).map(k=>`<button class="svc ${sel.svc===k?'sel':''}" data-x="svc" data-v="${k}"><b>${SV[k]}</b><span>${money(cfg.prices[k])}</span></button>`).join('')+`</div>`;
+  h+=`<h2>2 · Día</h2><div class="cal">`+days().map(d=>{const k=dkey(d),n=free(k).length;return `<button class="day ${sel.date===k?'sel':''}" data-x="date" data-v="${k}" ${n?'':'disabled'}><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b><em>${n} ${n==1?'turno':'turnos'}</em></button>`}).join('')+`</div><p class="note">Domingos cerrado.</p>`;
+  if(sel.date){
+    const f=free(sel.date);
+    h+=`<h2>3 · Horario</h2>`+(admin?`<p class="note">Modo dueño: tocá un horario libre para bloquearlo (1 turno menos) o uno bloqueado para liberarlo.</p>`:'')+`<div class="times">`+hours().map(t=>{const id=sid(sel.date,t),s=slots[id]&&slots[id].status;
+      if(f.includes(t))return `<button class="t ${sel.time===t?'sel':''}" data-x="${admin?'blk':'time'}" data-v="${t}">${t}</button>`;
+      if(admin&&s==='blocked')return `<button class="t bl" data-x="blk" data-v="${t}">${t}</button>`;
+      return `<button class="t x" disabled>${t}</button>`}).join('')+`</div>`;
+  }
+  if(sel.time&&!admin){
+    const a=alias(),p=cfg.prices[sel.svc];
+    h+=`<h2>4 · Pago</h2><div class="card"><p>Turno: <b>${sel.date.split('-').reverse().join('/')} ${sel.time}</b><br>Total a pagar: <b>${money(p)}</b></p>`+(a?`<p>Transferí a ${esc(cfg.active)}:</p><div class="alias">${esc(a)}</div>`:`<p class="note">El dueño todavía no cargó el alias de pago.</p>`)+
+    `<input id="fn" placeholder="Nombre" value="${esc(prof.first)}"><input id="ln" placeholder="Apellido" value="${esc(prof.last)}"><input id="ph" placeholder="Teléfono (opcional)" value="${esc(prof.phone)}">
+    <button class="cta" data-x="go" ${cfg.open&&db&&a?'':'disabled'}>Ya transferí, reservar turno</button><p class="note">El turno se confirma cuando el dueño verifica la transferencia.</p></div>`;
+  }
+  h+=`<p class="note" style="margin-top:28px">Contacto: ${OWNER.phone}</p>`;
+  $('#app').innerHTML=h;
+}
+
+function drawer(){
+  const p=admin&&!prof.first?OWNER:prof;
+  let h=`<h3>Mi perfil</h3><p class="note">Podés guardar todos tus datos o solo nombre y apellido.</p><input id="pf" placeholder="Nombre" value="${esc(p.first)}"><input id="pl" placeholder="Apellido" value="${esc(p.last)}"><input id="pp" placeholder="Teléfono" value="${esc(p.phone)}"><input id="pe" placeholder="Mail" value="${esc(p.email)}"><button class="btn" data-x="psave" ${uid?'':'disabled'}>Guardar mis datos</button>`;
+  const m=(prof.mine||[]).slice(-6);
+  if(m.length)h+=`<h3>Mis turnos</h3><ul>`+m.map(id=>`<li>${fmt(id)} — ${slots[id]?(slots[id].status=='confirmed'?'Confirmado ✔':'Pendiente de pago'):'Cancelado'}</li>`).join('')+`</ul>`;
+  if(admin){
+    h+=`<h3>Panel del dueño</h3><p class="note">${OWNER.first} ${OWNER.last}</p><button class="btn ${cfg.open?'r':''}" data-x="toggle">${cfg.open?'Cerrar la barbería':'Abrir la barbería'}</button>
+    <h3>Precios</h3>`+Object.keys(SV).map(k=>`<label class="note">${SV[k]}<input type="number" data-p="${k}" value="${cfg.prices[k]}"></label>`).join('')+
+    `<h3>Horarios</h3><input data-hr value="${esc(cfg.hours)}"><p class="note">Separados por coma, ej. 10:00,11:00</p>
+    <h3>Billetera para cobrar</h3><p class="note">Elegí una: es la única que verán los clientes.</p>`+WAL.map(w=>`<div class="wal"><input type="radio" name="act" value="${w}" ${cfg.active==w?'checked':''}><span style="min-width:92px">${w}</span><input data-w="${w}" placeholder="alias" value="${esc(cfg.wallets[w])}"></div>`).join('')+
+    `<button class="btn" data-x="asave">Guardar precios y alias</button><h3>Turnos reservados</h3><ul>`+
+    books.filter(b=>b.status!='cancelled').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(b=>`<li><b>${fmt(b.id)}</b> · ${esc(SV[b.svc])} · ${money(b.price)}<br>${esc(b.first)} ${esc(b.last)}<br>${b.status=='confirmed'?'Confirmado ✔':`<button class="btn s" data-x="conf" data-v="${b.id}">Confirmar pago</button>`}<button class="btn s r" data-x="canc" data-v="${b.id}">Cancelar</button></li>`).join('')+`</ul>`;
+  }
+  $('#drawer').innerHTML=h;
+}
+function draw(){const a=document.activeElement;if(a&&a.tagName=='INPUT')return;render();drawer()}
+
+async function saveCfg(patch){
+  cfg={...cfg,...patch};
+  try{await db.doc('shop/config').set(cfg)}catch(e){toast('No se pudo guardar')}
+  draw();
+}
+async function go(){
+  const first=$('#fn').value.trim(),last=$('#ln').value.trim(),phone=$('#ph').value.trim();
+  if(!first||!last)return toast('Completá nombre y apellido');
+  const id=sid(sel.date,sel.time),price=cfg.prices[sel.svc];
+  try{
+    if((await db.doc('slots/'+id).get()).exists){sel.time=null;draw();return toast('Ese horario se acaba de ocupar')}
+    await db.doc('slots/'+id).set({status:'pending'});
+    await db.doc('bookings/'+id).set({date:sel.date,time:sel.time,svc:sel.svc,price,first,last,status:'pending',at:Date.now()});
+    prof={...prof,first,last,phone:phone||prof.phone||'',mine:[...(prof.mine||[]),id]};
+    if(uid)await db.doc('data/users/'+uid+'/profile').set(prof);
+    done={t:fmt(id),svc:sel.svc,price,name:first+' '+last,phone};sel.time=null;
+  }catch(e){toast('No se pudo reservar: '+(e.message||e.code))}
+  draw();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-x]');if(!b)return;
+  const x=b.dataset.x,v=b.dataset.v;
+  if(x=='menu'){$('#drawer').classList.toggle('o');$('#veil').classList.toggle('o');drawer();return}
+  if(x=='svc'){sel.svc=v;done=null}
+  else if(x=='date'){sel.date=v;sel.time=null;done=null}
+  else if(x=='time')sel.time=v;
+  else if(x=='go')return go();
+  else if(x=='blk'&&db){const id=sid(sel.date,v);try{if(slots[id])await db.doc('slots/'+id).delete();else await db.doc('slots/'+id).set({status:'blocked'})}catch(_){toast('No se pudo cambiar')}return}
+  else if(x=='psave'&&db){prof={...prof,first:$('#pf').value.trim(),last:$('#pl').value.trim(),phone:$('#pp').value.trim(),email:$('#pe').value.trim()};try{await db.doc('data/users/'+uid+'/profile').set(prof);toast('Datos guardados')}catch(_){toast('No se pudo guardar')}}
+  else if(x=='toggle'&&db)return saveCfg({open:!cfg.open});
+  else if(x=='asave'&&db){
+    const prices={};document.querySelectorAll('[data-p]').forEach(i=>prices[i.dataset.p]=Math.max(0,+i.value||0));
+    const wallets={};document.querySelectorAll('[data-w]').forEach(i=>{if(i.value.trim())wallets[i.dataset.w]=i.value.trim()});
+    const r=document.querySelector('[name=act]:checked');
+    await saveCfg({prices,wallets,active:r?r.value:'',hours:$('[data-hr]').value||DEF.hours});toast('Guardado');return}
+  else if((x=='conf'||x=='canc')&&db){
+    try{if(x=='conf'){await db.doc('slots/'+v).update({status:'confirmed'});await db.doc('bookings/'+v).update({status:'confirmed'})}
+    else{await db.doc('slots/'+v).delete();await db.doc('bookings/'+v).update({status:'cancelled'})}}catch(_){toast('No se pudo actualizar')}return}
+  render();
+});
+render();drawer();
+(async()=>{
+  const to=setTimeout(()=>{loading=false;draw()},10000);
+  try{user=await claude.use('user');if(user){uid=await user.id();admin=await user.canEdit()}}catch(_){}
+  try{db=await claude.use('db')}catch(_){}
+  clearTimeout(to);loading=false;
+  if(db){
+    db.doc('shop/config').onSnapshot(s=>{if(s.exists){const d=s.data();cfg={...DEF,...d,prices:{...DEF.prices,...(d.prices||{})},wallets:d.wallets||{}}}draw()},()=>{});
+    db.collection('slots').onSnapshot(s=>{slots={};s.docs.forEach(x=>slots[x.id]=x.data());draw()},()=>{});
+    if(admin)db.collection('bookings').onSnapshot(s=>{books=s.docs.map(x=>({id:x.id,...x.data()}));draw()},()=>{});
+    if(uid)try{const s=await db.doc('data/users/'+uid+'/profile').get();if(s.exists)prof=s.data()}catch(_){}
+  }
+  draw();
+})();
+</script></body></html>
